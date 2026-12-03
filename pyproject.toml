@@ -1,7 +1,7 @@
 [project]
 name = "taxifare"
 version = "0.1.0"
-description = "Add your description here"
+description = "The best taxifare project in batch 2391"
 readme = "README.md"
 authors = [
     { name = "desiree kaidi", email = "desireekaidi\u001Blgmail.com" }
