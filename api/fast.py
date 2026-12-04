@@ -1,9 +1,16 @@
-"""TaxiFare API — created skeleton with root endpoint and dummy endpoint."""
-
+#FastAPI Instance
+"""TaxiFare API — final API after iterations."""
+import pandas as pd
 from fastapi import FastAPI
 
-#FastAPI Instance
+from taxifare.predict import MODEL_PATH, load_model, predict
+
+# FastAPI instance
 app = FastAPI()
+
+# Load the trained pipeline once, when the API starts
+app.state.model = load_model(MODEL_PATH)
+
 
 # Root endpoint
 @app.get("/")
@@ -11,15 +18,17 @@ def root():
     """Confirm that the API is running."""
     return {"greeting": "Hello, welcome to the TaxiFare API"}
 
+
 # Dummy endpoint
 @app.get("/dummy")
 def dummy():
     """Dummy endpoint used to check that the API responds."""
     return {"status": "ok"}
 
-# Make prediction end point
+
+# Prediction endpoint
 @app.get("/predict")
-def predict(
+def predict_fare(
     pickup_datetime: str,
     pickup_longitude: float,
     pickup_latitude: float,
@@ -27,6 +36,16 @@ def predict(
     dropoff_latitude: float,
     passenger_count: int,
 ):
-    """Return a placeholder fare until real model is in place."""
-    fare = float(passenger_count * 2.5)
-    return {"fare": fare}
+    """Predict the taxi fare (in USD) for one ride."""
+    X = pd.DataFrame([{
+        "pickup_datetime": pickup_datetime,
+        "pickup_longitude": pickup_longitude,
+        "pickup_latitude": pickup_latitude,
+        "dropoff_longitude": dropoff_longitude,
+        "dropoff_latitude": dropoff_latitude,
+        "passenger_count": passenger_count,
+    }])
+
+    y_pred = predict(app.state.model, X)
+
+    return {"fare": float(y_pred[0])}
